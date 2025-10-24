@@ -1,0 +1,241 @@
+Quero que você crie o app escola-monitor com foco em dashboards claros e bonitos e conexões bem estruturadas. NÃO descreva estrutura de pastas/arquivos (o Replit faz). Concentre-se em telas/páginas, estados, endpoints, webhooks, integrações com n8n e comportamento em tempo real. Use nomes descritivos e implemente com ferramentas adequadas, sem citar bibliotecas específicas.
+
+1) Perfis e Autenticação
+
+Perfis: admin, escola (gestores/inspetores), responsavel (pais).
+
+Fluxo de login: e‑mail + senha → token Bearer (expira em 12h), refresh de 30 dias.
+
+Impersonate (somente admin): permite visualizar como escola/responsavel para suporte.
+
+Bloqueio por tentativa: 5 falhas → cooldown progressivo.
+
+2) Páginas/Telas (UX moderno, tema claro/escuro)
+2.1 AppShell (layout base)
+
+Sidebar com ícones + labels; Topbar com: busca global, seletor de unidade/série, seletor de data (hoje/intervalo), avatar do usuário, indicador de ambiente (Homolog/Prod).
+
+Snackbar/Toast para feedback; Skeletons para carregamento; Empty States elegantes.
+
+2.2 Dashboard Overview
+
+KPIs (cards grandes):
+
+"Alunos presentes agora"
+
+"Entradas hoje vs ontem" (variação % com seta ↑/↓ e sparkline)
+
+"Saídas hoje"
+
+"Alertas críticos" (badge vermelho se >0)
+
+Gráfico Área (Hoje): entradas/saídas por hora + linha de média 7 dias.
+
+Gráfico Barras (Ranking): presença por série/turma (top 10 e bottom 10, com toggle).
+
+Gráfico Donut: método de identificação (biometria/rfid/qr) %.
+
+Tabela Últimos Eventos: aluno, turma, horário, dispositivo, método, confiança. Linhas clicáveis → detalhe do aluno.
+
+Badge Realtime: indica conexão ativa com stream.
+
+2.3 Dashboard Realtime
+
+Feed ao vivo (stream): cartões compactos com avatar do aluno, nome, turma, ícone de entrada/saída, local (dispositivo), hora relativa (há 2 min).
+
+Ocupação por área: barras horizontais % por local (se devices.location existir).
+
+Mapa (opcional): pontos por local com contador.
+
+2.4 Attendance (Presenças)
+
+Filtros avançados: texto (nome/RA), série, turma, método, dispositivo, faixa de data/hora; chips removíveis.
+
+Tabela paginada e ordenável; exportar CSV/planilha.
+
+Drawer de Detalhe do Aluno: foto, série/turma, responsável, telefone (botão "teste mensagem"), mini‑timeline do dia, gráfico de linha 30 dias (presença).
+
+2.5 Students (Alunos)
+
+Grid/lista com busca e filtros; ações em massa (atribuir responsável, ativar/inativar tag).
+
+Formulário de aluno (CRUD): nome, RA, série, turma, foto, tags, vínculo com responsavel.
+
+2.6 Devices (Dispositivos/Terminais)
+
+Lista de dispositivos com status (Online/Offline), local, last_seen_at (relativo), versão.
+
+Ação: registrar dispositivo (gera token/secret para terminal), botão copiar credencial de instalação.
+
+2.7 Rules (Regras)
+
+Lista e editor visual de regra (condição + ação): ex.: "Entrada 07:00–07:30, turma 5ºA ⇒ notificar responsável".
+
+Teste de regra com evento simulado.
+
+2.8 Alerts (Alertas)
+
+Lista com filtros (nível, período, regra). Ações: marcar analisado, reenviar notificação.
+
+Cartão mostra: mensagem, aluno, evento vinculado, canais entregues e hora.
+
+2.9 Reports (Relatórios)
+
+Relatórios prontos: "Assiduidade por série", "Pontualidade", "Top atrasos", "Ausências por turma".
+
+Exportar em CSV/planilha; agendar via webhook (cron externo) para enviar ao n8n.
+
+2.10 Settings (Configurações)
+
+Escolas/unidades, horários padrão, janela de tolerância, texto padrão de mensagem.
+
+Integrações: URLs dos webhooks do n8n.
+
+Segurança: rotação de tokens de dispositivos, política de senha.
+
+2.11 Audit Logs
+
+Linha do tempo de ações: ator, ação, recurso, IP, data.
+
+3) Estados e Métricas (lado cliente)
+
+filters: unidade, série, turma, período, método, dispositivo.
+
+kpis: presentes_now, entradas_hoje, saidas_hoje, alertas_criticos.
+
+streams: fila dos últimos N eventos ao vivo (bounded, ex.: 200 itens) com dedupe por id.
+
+selection: aluno selecionado (para drawer), linhas da tabela, paginação persistente.
+
+4) Conexões — Endpoints REST (prefixo /api)
+
+Implementar autenticação Bearer e rate limit por IP/usuário. Em todos os retornos, incluir trace_id.
+
+Auth
+
+POST /api/auth/login → body {email, password} → {token, refresh, user}
+
+POST /api/auth/refresh → {token, user}
+
+POST /api/auth/impersonate/:userId (admin)
+
+Users/Responsáveis
+
+GET /api/users?role=&q=&page=&pageSize=
+
+POST /api/users (cria; se role=responsavel, phone E.164 obrigatório)
+
+Students
+
+GET /api/students?q=&grade=&classroom=&page=
+
+GET /api/students/:id → +stats (presença hoje, mês, últimos eventos)
+
+POST /api/students (criar/atualizar)
+
+Devices
+
+POST /api/devices/register → retorna device_id e device_token
+
+POST /api/devices/:id/heartbeat → atualiza last_seen_at
+
+Events
+
+POST /api/events
+
+body: {student_id, device_id, type:entry|exit, method:biometry|rfid|qr, timestamp?, confidence_score?, raw_payload?}
+
+retorno: {id, accepted:true/false, reason?}
+
+GET /api/events?from=&to=&student=&device=&type=&page=
+
+Tempo real: GET /api/events/stream via SSE (Server‑Sent Events) ou WebSocket (escolha um). Evento JSON inclui aluno, turma, método, dispositivo, horário.
+
+Rules & Alerts
+
+GET/POST /api/rules (CRUD)
+
+GET /api/alerts?level=&from=&to=&rule=&page=
+
+POST /api/alerts/:id/retry (reativa notificação associada)
+
+5) Webhooks & Integração com n8n (WhatsApp)
+
+Saída (do app → n8n): ao aceitar POST /api/events, acione um POST para N8N_NOTIFY_URL (env), com payload:
+
+{
+  "student": {"id":"...","name":"...","classroom":"..."},
+  "guardian": {"id":"...","name":"...","phone":"+55..."},
+  "event": {"id":"...","type":"entry","method":"rfid","timestamp":"ISO"},
+  "school": {"id":"...","name":"..."},
+  "delivery_hint": {"language":"pt-BR","channel":"whatsapp"},
+  "trace_id":"..."
+}
+
+Confirmação (n8n → app): POST /api/webhooks/n8n/notify com {event_id, status:"sent|failed", provider_msg_id?, error?} → atualizar alerts/telemetria.
+
+Sincronismo de responsável: POST /api/webhooks/n8n/sync-guardian com {student_id, phone, name} para criação/atualização do vínculo.
+
+Re‑tentativas: backoff exponencial (até 5); marcar delivered_at quando sucesso; logar falhas com trace_id.
+
+6) Tempo Real
+
+SSE sugerido (mais simples): endpoint mantém conexão, envia evento event:new por registro aceito; reconexão automática com Last-Event-ID.
+
+No cliente, mostrar Ticker no Realtime com até 200 itens (descartar antigos); Badge “Conectado ao vivo”.
+
+7) Segurança
+
+Tokens de dispositivo (terminais) com escopo restrito: podem somente POST /api/events e POST /api/devices/:id/heartbeat.
+
+Assinatura HMAC opcional nos eventos do terminal: header X-Sign: base64(hmacSHA256(body, device_secret)).
+
+Rate limit:
+
+público: 60 req/min/IP,
+
+eventos (terminais): 600 req/min/dispositivo,
+
+auth: 10 tentativas/min/IP.
+
+CORS: permitir somente origens configuradas em .env.
+
+8) Dados de Exemplo (seed)
+
+1 admin, 2 usuários escola, 5 responsáveis.
+
+50 alunos (5 turmas x 10 alunos), com guardian_id distribuído.
+
+3 dispositivos (Portaria A, Portaria B, Refeitório).
+
+30 regras (pontualidade por série/turno, atraso > 10min, saída antecipada).
+
+Gerar 500 eventos sintéticos das últimas 2 semanas para ilustrar gráficos.
+
+9) Critérios de Aceite Visuais
+
+KPI Cards com números grandes, legenda curta e variação % com seta.
+
+Charts com tooltips, eixo bem rotulado, responsivos, sem poluição visual.
+
+Dark/Light switch funcional; manter contraste AA.
+
+Tabelas com sticky header, loading skeleton e empty state amigável.
+
+Mobile: grids colapsam em listas; filtros acessíveis em drawer.
+
+10) Operação de Terminais (instalação simples)
+
+Rota Registrar Dispositivo na UI gera device_token + comando de instalação (texto) que o técnico cola no terminal/kiosk.
+
+Terminal envia heartbeat a cada 30s; se >90s sem batimento, UI mostra Offline.
+
+Em caso de biometria, enviar confidence_score. Em rfid/qr, enviar raw_payload do leitor.
+
+11) Relatórios & Agendamentos
+
+Tela Reports permite configurar filtros e gerar link de exportação (CSV).
+
+Para agendamento, UI envia POST para N8N_REPORT_URL com os filtros e e‑mails/telefones de entrega; salvar histórico na UI.
+
+Entregue o app com essas telas, endpoints e integrações funcionando, prontos para conectar ao n8n e aos terminais.

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escola Monitor - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --chart-1: hsl(12 76% 61%);
+            --chart-2: hsl(173 58% 39%);
+            --chart-3: hsl(197 37% 24%);
+            --chart-4: hsl(43 74% 66%);
+            --chart-5: hsl(27 87% 67%);
+            --radius: 8px;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        
+        .dark {
+            --background: hsl(222.2 84% 4.9%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222.2 84% 4.9%);
+            --card-foreground: hsl(210 40% 98%);
+            --popover: hsl(222.2 84% 4.9%);
+            --popover-foreground: hsl(210 40% 98%);
+            --primary: hsl(217.2 91.2% 59.8%);
+            --primary-foreground: hsl(222.2 84% 4.9%);
+            --secondary: hsl(217.2 32.6% 17.5%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217.2 32.6% 17.5%);
+            --muted-foreground: hsl(215 20.2% 65.1%);
+            --accent: hsl(217.2 32.6% 17.5%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 62.8% 30.6%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(217.2 32.6% 17.5%);
+            --input: hsl(217.2 32.6% 17.5%);
+            --ring: hsl(224.3 76.3% 94.1%);
+            --chart-1: hsl(220 70% 50%);
+            --chart-2: hsl(160 60% 45%);
+            --chart-3: hsl(30 80% 55%);
+            --chart-4: hsl(280 65% 60%);
+            --chart-5: hsl(340 75% 55%);
+        }
+        
+        * {
+            border-color: var(--border);
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-sans);
+        }
+        
+        .sidebar-collapsed {
+            width: 60px;
+        }
+        
+        .sidebar-expanded {
+            width: 240px;
+        }
+        
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+        
+        .live-indicator {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+        
+        .skeleton {
+            background: linear-gradient(90deg, var(--muted) 25%, var(--accent) 50%, var(--muted) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <!-- @COMPONENT: AppShell -->
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <aside id="sidebar" class="sidebar-expanded bg-card border-r border-border transition-all duration-300 flex flex-col">
+            <div class="p-4 border-b border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-school text-primary-foreground text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-lg sidebar-text">Escola Monitor</span>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-primary-foreground">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-broadcast-tower w-5"></i>
+                    <span class="sidebar-text">Tempo Real</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-user-check w-5"></i>
+                    <span class="sidebar-text">Presenças</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-users w-5"></i>
+                    <span class="sidebar-text">Alunos</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-tablet-alt w-5"></i>
+                    <span class="sidebar-text">Dispositivos</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-cogs w-5"></i>
+                    <span class="sidebar-text">Regras</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-bell w-5 relative">
+                        <span class="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </i>
+                    <span class="sidebar-text">Alertas</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span class="sidebar-text">Relatórios</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-cog w-5"></i>
+                    <span class="sidebar-text">Configurações</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fas fa-history w-5"></i>
+                    <span class="sidebar-text">Auditoria</span>
+                </a>
+            </nav>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- @COMPONENT: Topbar -->
+            <header class="bg-card border-b border-border px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="sidebarToggle" class="p-2 rounded-lg hover:bg-accent transition-colors">
+                            <i class="fas fa-bars text-muted-foreground"></i>
+                        </button>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                                <input type="text" placeholder="Busca global..." class="pl-10 pr-4 py-2 bg-input border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring w-64">
+                            </div>
+                            
+                            <select class="px-3 py-2 bg-input border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                                <option>Unidade Central</option>
+                                <option>Unidade Norte</option>
+                                <option>Unidade Sul</option>
+                            </select>
+                            
+                            <select class="px-3 py-2 bg-input border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                                <option>Todas as Séries</option>
+                                <option>1º Ano</option>
+                                <option>2º Ano</option>
+                                <option>3º Ano</option>
+                            </select>
+                            
+                            <input type="date" class="px-3 py-2 bg-input border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring" value="2024-01-15">
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-3 py-1 bg-accent rounded-full">
+                            <div class="w-2 h-2 bg-chart-2 rounded-full live-indicator"></div>
+                            <span class="text-sm text-accent-foreground">Conectado</span>
+                        </div>
+                        
+                        <span class="text-xs px-2 py-1 bg-chart-4 text-black rounded">HOMOLOG</span>
+                        
+                        <button id="themeToggle" class="p-2 rounded-lg hover:bg-accent transition-colors">
+                            <i class="fas fa-moon text-muted-foreground"></i>
+                        </button>
+                        
+                        <div class="flex items-center space-x-2">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Avatar do usuário" class="w-8 h-8 rounded-full" data-mock="true">
+                            <div class="text-sm">
+                                <div class="font-medium" data-bind="user.name">Carlos Silva</div>
+                                <div class="text-muted-foreground text-xs" data-bind="user.role">Administrador</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Topbar -->
+            
+            <!-- @COMPONENT: MainContent -->
+            <main class="flex-1 p-6 overflow-auto">
+                <!-- Dashboard Overview Header -->
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold mb-2">Dashboard Overview</h1>
+                    <p class="text-muted-foreground">Visão geral da atividade escolar em tempo real</p>
+                </div>
+                
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- @COMPONENT: KPICard -->
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-2 bg-chart-2/10 rounded-lg">
+                                <i class="fas fa-users text-chart-2"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-sm text-muted-foreground">Alunos Presentes Agora</p>
+                            <p class="text-3xl font-bold" data-bind="kpis.presentes_now">1,247</p>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-chart-2 flex items-center">
+                                    <i class="fas fa-arrow-up text-xs mr-1"></i>
+                                    +5.2%
+                                </span>
+                                <span class="text-sm text-muted-foreground">vs ontem</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-2 bg-primary/10 rounded-lg">
+                                <i class="fas fa-sign-in-alt text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-sm text-muted-foreground">Entradas Hoje</p>
+                            <p class="text-3xl font-bold" data-bind="kpis.entradas_hoje">1,389</p>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-chart-2 flex items-center">
+                                    <i class="fas fa-arrow-up text-xs mr-1"></i>
+                                    +12.1%
+                                </span>
+                                <div class="flex-1 h-8">
+                                    <canvas id="sparkline1" width="60" height="20"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-2 bg-chart-4/10 rounded-lg">
+                                <i class="fas fa-sign-out-alt text-chart-4"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-sm text-muted-foreground">Saídas Hoje</p>
+                            <p class="text-3xl font-bold" data-bind="kpis.saidas_hoje">892</p>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-muted-foreground flex items-center">
+                                    <i class="fas fa-minus text-xs mr-1"></i>
+                                    -2.1%
+                                </span>
+                                <span class="text-sm text-muted-foreground">vs ontem</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-2 bg-destructive/10 rounded-lg">
+                                <i class="fas fa-exclamation-triangle text-destructive"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-sm text-muted-foreground">Alertas Críticos</p>
+                            <p class="text-3xl font-bold text-destructive" data-bind="kpis.alertas_criticos">3</p>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-destructive">Requer atenção</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: KPICard -->
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- @COMPONENT: AreaChart -->
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Movimentação por Hora (Hoje)</h3>
+                            <div class="flex space-x-2">
+                                <span class="text-sm px-2 py-1 bg-chart-1/10 text-chart-1 rounded">Entradas</span>
+                                <span class="text-sm px-2 py-1 bg-chart-2/10 text-chart-2 rounded">Saídas</span>
+                                <span class="text-sm px-2 py-1 bg-muted text-muted-foreground rounded">Média 7 dias</span>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="areaChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AreaChart -->
+                    
+                    <!-- @COMPONENT: DonutChart -->
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Métodos de Identificação</h3>
+                            <select class="px-3 py-1 text-sm bg-input border border-border rounded">
+                                <option>Hoje</option>
+                                <option>Esta semana</option>
+                                <option>Este mês</option>
+                            </select>
+                        </div>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="donutChart" width="200" height="200"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="w-3 h-3 bg-chart-1 rounded-full mx-auto mb-1"></div>
+                                <div class="text-sm font-medium">65%</div>
+                                <div class="text-xs text-muted-foreground">Biometria</div>
+                            </div>
+                            <div>
+                                <div class="w-3 h-3 bg-chart-2 rounded-full mx-auto mb-1"></div>
+                                <div class="text-sm font-medium">25%</div>
+                                <div class="text-xs text-muted-foreground">RFID</div>
+                            </div>
+                            <div>
+                                <div class="w-3 h-3 bg-chart-3 rounded-full mx-auto mb-1"></div>
+                                <div class="text-sm font-medium">10%</div>
+                                <div class="text-xs text-muted-foreground">QR Code</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: DonutChart -->
+                </div>
+                
+                <!-- Bar Chart and Recent Events -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- @COMPONENT: BarChart -->
+                    <div class="lg:col-span-2 kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Ranking de Presença por Turma</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-sm bg-primary text-primary-foreground rounded">Top 10</button>
+                                <button class="px-3 py-1 text-sm bg-muted text-muted-foreground rounded hover:bg-accent">Bottom 10</button>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: BarChart -->
+                    
+                    <!-- @COMPONENT: RecentEvents -->
+                    <div class="kpi-card rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Últimos Eventos</h3>
+                            <button class="text-sm text-primary hover:underline">Ver todos</button>
+                        </div>
+                        <div class="space-y-3" data-implementation="Real-time event stream from SSE endpoint">
+                            <!-- @MAP: recentEvents.map(event => ( -->
+                            <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-accent cursor-pointer transition-colors" data-event="click:openStudentDetails">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Avatar do aluno" class="w-8 h-8 rounded-full" data-mock="true">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium truncate" data-bind="event.student.name">João Silva</div>
+                                    <div class="text-xs text-muted-foreground" data-bind="event.student.classroom">3ºA</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-sign-in-alt text-chart-2 text-xs" data-bind="event.type === 'entry' ? 'fa-sign-in-alt' : 'fa-sign-out-alt'"></i>
+                                        <span class="text-xs text-muted-foreground" data-bind="event.device">Portaria A</span>
+                                    </div>
+                                    <div class="text-xs text-muted-foreground" data-bind="event.relativeTime">há 2 min</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-accent cursor-pointer transition-colors">
+                                <img src="https://pixabay.com/get/gd17dcf88598575d67eaa8c06f6a4741502310327bdf9722a3f5039b9be61fb21c41b0e9ea2fbd2206701984710f62e6a872f71688933b0f70c398d80ecc9acec_1280.jpg" alt="Avatar do aluno" class="w-8 h-8 rounded-full" data-mock="true">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium truncate">Maria Santos</div>
+                                    <div class="text-xs text-muted-foreground">2ºB</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-sign-out-alt text-chart-4 text-xs"></i>
+                                        <span class="text-xs text-muted-foreground">Refeitório</span>
+                                    </div>
+                                    <div class="text-xs text-muted-foreground">há 5 min</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-accent cursor-pointer transition-colors">
+                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Avatar do aluno" class="w-8 h-8 rounded-full" data-mock="true">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium truncate">Pedro Costa</div>
+                                    <div class="text-xs text-muted-foreground">1ºC</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-sign-in-alt text-chart-2 text-xs"></i>
+                                        <span class="text-xs text-muted-foreground">Portaria B</span>
+                                    </div>
+                                    <div class="text-xs text-muted-foreground">há 8 min</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-accent cursor-pointer transition-colors">
+                                <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Avatar do aluno" class="w-8 h-8 rounded-full" data-mock="true">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium truncate">Ana Oliveira</div>
+                                    <div class="text-xs text-muted-foreground">3ºB</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-sign-in-alt text-chart-2 text-xs"></i>
+                                        <span class="text-xs text-muted-foreground">Portaria A</span>
+                                    </div>
+                                    <div class="text-xs text-muted-foreground">há 12 min</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-accent cursor-pointer transition-colors">
+                                <img src="https://images.unsplash.com/photo-1463453091185-61582044d556?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Avatar do aluno" class="w-8 h-8 rounded-full" data-mock="true">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium truncate">Lucas Ferreira</div>
+                                    <div class="text-xs text-muted-foreground">2ºA</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-sign-out-alt text-chart-4 text-xs"></i>
+                                        <span class="text-xs text-muted-foreground">Biblioteca</span>
+                                    </div>
+                                    <div class="text-xs text-muted-foreground">há 15 min</div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: RecentEvents -->
+                </div>
+            </main>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AppShell -->
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 bg-card border border-border rounded-lg shadow-lg p-4 transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="p-1 bg-chart-2/10 rounded">
+                <i class="fas fa-check text-chart-2 text-sm"></i>
+            </div>
+            <div>
+                <div class="font-medium text-sm">Novo evento recebido</div>
+                <div class="text-xs text-muted-foreground">João Silva entrou na escola</div>
+            </div>
+            <button onclick="hideToast()" class="text-muted-foreground hover:text-foreground">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Student Detail Drawer (Modal) -->
+    <div id="studentDrawer" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="fixed right-0 top-0 h-full w-96 bg-card border-l border-border shadow-xl transform translate-x-full transition-transform duration-300">
+            <div class="p-6 border-b border-border">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">Detalhes do Aluno</h2>
+                    <button onclick="closeStudentDrawer()" class="p-2 hover:bg-accent rounded-lg">
+                        <i class="fas fa-times text-muted-foreground"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <div class="text-center">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=96&h=96" alt="Foto do aluno" class="w-24 h-24 rounded-full mx-auto mb-4" data-mock="true">
+                    <h3 class="text-xl font-semibold" data-bind="selectedStudent.name">João Silva</h3>
+                    <p class="text-muted-foreground" data-bind="selectedStudent.ra">RA: 2024001</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-sm font-medium text-muted-foreground">Série/Turma</label>
+                        <p class="text-sm" data-bind="selectedStudent.classroom">3º Ano A</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-sm font-medium text-muted-foreground">Responsável</label>
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm" data-bind="selectedStudent.guardian.name">Maria Silva</p>
+                            <button class="text-primary text-sm hover:underline" data-implementation="Send test WhatsApp message">
+                                <i class="fab fa-whatsapp mr-1"></i>
+                                Teste
+                            </button>
+                        </div>
+                        <p class="text-xs text-muted-foreground" data-bind="selectedStudent.guardian.phone">+55 11 99999-9999</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium mb-3">Timeline do Dia</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-3 text-sm">
+                            <div class="w-2 h-2 bg-chart-2 rounded-full"></div>
+                            <span>07:15</span>
+                            <span class="text-muted-foreground">Entrada - Portaria A</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-sm">
+                            <div class="w-2 h-2 bg-chart-4 rounded-full"></div>
+                            <span>12:00</span>
+                            <span class="text-muted-foreground">Saída - Refeitório</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-sm">
+                            <div class="w-2 h-2 bg-chart-2 rounded-full"></div>
+                            <span>13:00</span>
+                            <span class="text-muted-foreground">Entrada - Refeitório</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium mb-3">Presença - Últimos 30 dias</h4>
+                    <div class="h-32">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // TODO: Implement real-time SSE connection, data management, and business logic
+        
+        // Theme Toggle
+        (function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const html = document.documentElement;
+            
+            themeToggle.addEventListener('click', () => {
+                if (html.classList.contains('dark')) {
+                    html.classList.remove('dark');
+                    html.classList.add('light');
+                    themeToggle.innerHTML = '<i class="fas fa-moon text-muted-foreground"></i>';
+                } else {
+                    html.classList.remove('light');
+                    html.classList.add('dark');
+                    themeToggle.innerHTML = '<i class="fas fa-sun text-muted-foreground"></i>';
+                }
+            });
+        })();
+        
+        // Sidebar Toggle
+        (function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarTexts = document.querySelectorAll('.sidebar-text');
+            
+            sidebarToggle.addEventListener('click', () => {
+                if (sidebar.classList.contains('sidebar-expanded')) {
+                    sidebar.classList.remove('sidebar-expanded');
+                    sidebar.classList.add('sidebar-collapsed');
+                    sidebarTexts.forEach(text => text.style.display = 'none');
+                } else {
+                    sidebar.classList.remove('sidebar-collapsed');
+                    sidebar.classList.add('sidebar-expanded');
+                    sidebarTexts.forEach(text => text.style.display = 'block');
+                }
+            });
+        })();
+        
+        // Toast Notification
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 5000);
+        }
+        
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('translate-x-full');
+        }
+        
+        // Student Drawer
+        function openStudentDrawer() {
+            const drawer = document.getElementById('studentDrawer');
+            const content = drawer.querySelector('.fixed.right-0');
+            drawer.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('translate-x-full');
+            }, 10);
+        }
+        
+        function closeStudentDrawer() {
+            const drawer = document.getElementById('studentDrawer');
+            const content = drawer.querySelector('.fixed.right-0');
+            content.classList.add('translate-x-full');
+            setTimeout(() => {
+                drawer.classList.add('hidden');
+            }, 300);
+        }
+        
+        // Chart Initialization
+        (function() {
+            // Area Chart - Movimentação por Hora
+            const areaCtx = document.getElementById('areaChart').getContext('2d');
+            new Chart(areaCtx, {
+                type: 'line',
+                data: {
+                    labels: ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+                    datasets: [{
+                        label: 'Entradas',
+                        data: [245, 189, 45, 23, 15, 89, 234, 67, 34, 78, 123],
+                        borderColor: 'hsl(12 76% 61%)',
+                        backgroundColor: 'hsl(12 76% 61% / 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Saídas',
+                        data: [12, 45, 23, 67, 134, 298, 45, 89, 156, 203, 234],
+                        borderColor: 'hsl(173 58% 39%)',
+                        backgroundColor: 'hsl(173 58% 39% / 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Média 7 dias',
+                        data: [180, 150, 40, 50, 80, 200, 180, 90, 100, 140, 180],
+                        borderColor: 'hsl(215.4 16.3% 46.9%)',
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'hsl(214.3 31.8% 91.4%)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Donut Chart - Métodos de Identificação
+            const donutCtx = document.getElementById('donutChart').getContext('2d');
+            new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Biometria', 'RFID', 'QR Code'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: [
+                            'hsl(12 76% 61%)',
+                            'hsl(173 58% 39%)',
+                            'hsl(197 37% 24%)'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+            
+            // Bar Chart - Ranking de Presença
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['3ºA', '2ºB', '1ºC', '3ºB', '2ºA', '1ºA', '2ºC', '3ºC', '1ºB', '2ºD'],
+                    datasets: [{
+                        label: 'Presença (%)',
+                        data: [98, 96, 94, 92, 90, 88, 86, 84, 82, 80],
+                        backgroundColor: 'hsl(221.2 83.2% 53.3%)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'hsl(214.3 31.8% 91.4%)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Sparkline Charts for KPIs
+            const sparkline1 = document.getElementById('sparkline1').getContext('2d');
+            new Chart(sparkline1, {
+                type: 'line',
+                data: {
+                    labels: ['', '', '', '', '', '', ''],
+                    datasets: [{
+                        data: [1200, 1250, 1180, 1300, 1280, 1350, 1389],
+                        borderColor: 'hsl(173 58% 39%)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Student Detail Chart
+            const studentCtx = document.getElementById('studentChart').getContext('2d');
+            new Chart(studentCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Presença',
+                        data: [1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1],
+                        borderColor: 'hsl(173 58% 39%)',
+                        backgroundColor: 'hsl(173 58% 39% / 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                callback: function(value) {
+                                    return value === 1 ? 'Presente' : 'Ausente';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+        
+        // Simulated Real-time Updates
+        (function() {
+            setInterval(() => {
+                // Update KPI numbers with small random changes
+                const presentesEl = document.querySelector('[data-bind="kpis.presentes_now"]');
+                if (presentesEl) {
+                    const current = parseInt(presentesEl.textContent.replace(',', ''));
+                    const change = Math.floor(Math.random() * 10) - 5;
+                    presentesEl.textContent = (current + change).toLocaleString('pt-BR');
+                }
+                
+                // Show random toast notifications
+                if (Math.random() < 0.3) {
+                    showToast();
+                }
+            }, 10000);
+        })();
+        
+        // Event Listeners for Interactive Elements
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-event="click:openStudentDetails"]')) {
+                openStudentDrawer();
+            }
+        });
+    </script>
+</body>
+</html>
